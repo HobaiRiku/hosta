@@ -21,3 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Hosta metadata uses `# @hosta.*` comments instead of custom OpenSSH directives.
 - Removed Tags from Hosta metadata, search, and CLI output. Existing bare `Tags` directives retain an OpenSSH compatibility guard but are no longer read.
+
+### Fixed
+
+- `hosta completion powershell` now installs completion that loads in Windows PowerShell 5.1 and PowerShell 7. It uses a `.ps1` script and each shell's real profile path, skips shells whose execution policy blocks profiles, and replaces the unusable files written by v0.0.3 and earlier.

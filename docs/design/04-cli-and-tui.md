@@ -64,6 +64,9 @@ hosta version
 - `hosta c/show <TAB>` 补 alias，以 DisplayName 为描述。
 - 补全过程不执行 `ssh -G` 或网络请求。
 - V0.1 覆盖 bash、zsh、fish、PowerShell。
+- PowerShell 安装时分别询问 PATH 中的 `powershell`（5.1）和 `pwsh`（7+）的 `$PROFILE` 与执行策略，不自行推断 Documents 位置，以兼容 OneDrive 等重定向。
+- 执行策略为 Restricted 或 AllSigned 时跳过该 Shell 并提示用户自行放开，不代改策略，也不写入 profile（否则每次启动都会报错）；没有可用的 Shell 时以退出码 3 结束。
+- 重新安装会清理 v0.0.3 及更早版本写入的 profile 代码块和无后缀脚本；脚本仅在文件头确认由 Hosta 生成时删除。
 
 ## 连接语义
 

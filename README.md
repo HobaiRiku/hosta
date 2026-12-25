@@ -95,12 +95,14 @@ Wildcard patterns such as `Host *` still apply when connecting but are not liste
 ### Shell completion
 
 ```bash
-hosta completion zsh   # or bash, fish
+hosta completion zsh   # or bash, fish, powershell (after v0.0.3)
 ```
 
 This writes `~/.hosta_completion_zsh` and loads it from `~/.zshrc`; running it again updates both. Add `--stdout` to print the script instead.
 
-For PowerShell, add this line to your `$PROFILE` instead:
+For PowerShell, this updates the profiles of both Windows PowerShell 5.1 and PowerShell 7 if they are installed. If the execution policy blocks profiles, as it does by default in Windows PowerShell on Windows desktops, Hosta skips that shell and prints the command that allows them.
+
+PowerShell installation does not work in v0.0.3 or earlier (check with `hosta version`). With those versions, add this line to your `$PROFILE` instead:
 
 ```powershell
 hosta completion powershell --stdout | Out-String | Invoke-Expression

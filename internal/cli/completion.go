@@ -2,16 +2,19 @@ package cli
 
 import (
 	"bytes"
+	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf16"
 
 	"github.com/spf13/cobra"
 )
 
-func newCompletionCommand() *cobra.Command {
+func newCompletionCommand(deps dependencies) *cobra.Command {
 	var stdout bool
 	command := &cobra.Command{
 		Use:       "completion <shell>",
@@ -28,6 +31,14 @@ func newCompletionCommand() *cobra.Command {
 			home, err := os.UserHomeDir()
 			if err != nil {
 				return withCode(3, fmt.Errorf("find home directory: %w", err))
+			}
+			if strings.EqualFold(args[0], "powershell") {
+				result, err := installPowerShellCompletion(cmd.Root(), home, deps.powerShellProfiles(cmd.Context()))
+				if err != nil {
+					return withCode(3, err)
+				}
+				_, err = fmt.Fprint(cmd.OutOrStdout(), result)
+				return err
 			}
 			completionFile, startupFile, err := installCompletion(cmd.Root(), args[0], home)
 			if err != nil {
@@ -98,14 +109,6 @@ func completionInstallTarget(shell, home string) (completionTarget, error) {
 				"if test -f ~/.hosta_completion_fish\n  source ~/.hosta_completion_fish\nend",
 			),
 		}, nil
-	case "powershell":
-		return completionTarget{
-			completionFile: completionFile,
-			startupFile:    filepath.Join(home, "Documents", "PowerShell", "Microsoft.PowerShell_profile.ps1"),
-			startupBlock: shellSourceBlock(
-				"if (Test-Path \"$HOME/.hosta_completion_powershell\") {\n  . \"$HOME/.hosta_completion_powershell\"\n}",
-			),
-		}, nil
 	default:
 		return completionTarget{}, fmt.Errorf("unsupported shell %q; expected bash, zsh, fish, or powershell", shell)
 	}
@@ -123,20 +126,61 @@ func updateStartupFile(path, block string) error {
 	if err != nil && !os.IsNotExist(err) {
 		return fmt.Errorf("read shell startup file %s: %w", path, err)
 	}
+	text, encode, err := decodeStartupFile(data)
+	if err != nil {
+		return fmt.Errorf("decode shell startup file %s: %w", path, err)
+	}
 	newline := "\n"
-	if strings.Contains(string(data), "\r\n") {
+	if strings.Contains(text, "\r\n") {
 		newline = "\r\n"
 	}
-	content := removeCompletionBlock(string(data))
+	content := removeCompletionBlock(text)
 	content = strings.TrimRight(content, "\r\n")
 	if content != "" {
 		content += newline + newline
 	}
 	content += strings.ReplaceAll(block, "\n", newline) + newline
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+	if err := os.WriteFile(path, encode(content), 0o644); err != nil {
 		return fmt.Errorf("update shell startup file %s: %w", path, err)
 	}
 	return nil
+}
+
+type utf16Order interface {
+	binary.ByteOrder
+	binary.AppendByteOrder
+}
+
+// decodeStartupFile returns the text and a function that restores its encoding.
+// Windows PowerShell redirection creates UTF-16 files, so profiles may use it;
+// every other encoding is edited as raw bytes, which an ASCII block leaves intact.
+func decodeStartupFile(data []byte) (string, func(string) []byte, error) {
+	orders := map[string]utf16Order{"\xff\xfe": binary.LittleEndian, "\xfe\xff": binary.BigEndian}
+	raw := func(value string) []byte { return []byte(value) }
+	if len(data) < 2 {
+		return string(data), raw, nil
+	}
+	bom := string(data[:2])
+	order, ok := orders[bom]
+	if !ok {
+		return string(data), raw, nil
+	}
+	encode := func(value string) []byte {
+		result := []byte(bom)
+		for _, unit := range utf16.Encode([]rune(value)) {
+			result = order.AppendUint16(result, unit)
+		}
+		return result
+	}
+	units := make([]uint16, 0, len(data)/2)
+	for rest := data[2:]; len(rest) >= 2; rest = rest[2:] {
+		units = append(units, order.Uint16(rest))
+	}
+	text := string(utf16.Decode(units))
+	if !bytes.Equal(encode(text), data) {
+		return "", nil, errors.New("invalid UTF-16 content")
+	}
+	return text, encode, nil
 }
 
 func removeCompletionBlock(content string) string {

@@ -10,6 +10,7 @@ import (
 	"github.com/HobaiRiku/hosta/internal/app"
 	"github.com/HobaiRiku/hosta/internal/launcher"
 	"github.com/HobaiRiku/hosta/internal/openssh"
+	"github.com/HobaiRiku/hosta/internal/platform"
 	"github.com/HobaiRiku/hosta/internal/sshconfig"
 	"github.com/HobaiRiku/hosta/internal/version"
 	"github.com/spf13/cobra"
@@ -29,6 +30,8 @@ type interactiveSSHClient interface {
 type dependencies struct {
 	load   func(string) (*app.Snapshot, error)
 	newSSH func() (sshClient, error)
+
+	powerShellProfiles func(context.Context) []platform.PowerShellProfile
 }
 
 type rootOptions struct {
@@ -50,6 +53,7 @@ func NewRootCommand() *cobra.Command {
 		newSSH: func() (sshClient, error) {
 			return openssh.New("", nil)
 		},
+		powerShellProfiles: platform.PowerShellProfiles,
 	}
 	return newRootCommand(deps, defaultPath)
 }
@@ -111,7 +115,7 @@ func newRootCommand(deps dependencies, defaultConfigPath string) *cobra.Command 
 		newDoctorCommand(deps, options),
 		newConnectCommand(deps, options),
 		newConfigCommand(options),
-		newCompletionCommand(),
+		newCompletionCommand(deps),
 	)
 	return root
 }
