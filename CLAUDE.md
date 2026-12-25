@@ -43,6 +43,9 @@ internal/
 testdata/ssh/            parser fixture
 docs/design/             产品范围、架构、数据同步、CLI/TUI、交付计划
 docs/adr/                架构决策记录
+docs/demo/               README 截图的虚构配置与生成脚本（render.sh，需 Docker）
+docs/images/             README 图片
+install.ps1              Windows 安装脚本，README 直接引用 main 分支上的版本
 CONTEXT.md               领域术语表
 ```
 

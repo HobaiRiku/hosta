@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Weighted Unicode Host search and interactive terminal launcher.
 - `connect`, `list`, `show`, `config`, `doctor`, `completion`, and `version` commands.
 - Linux, macOS, and Windows build and release configuration with injected version metadata.
+- `install.ps1` installs or upgrades Hosta on Windows (x64 and ARM64) with one PowerShell command.
 
 ### Changed
 

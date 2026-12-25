@@ -1,0 +1,80 @@
+# Fictional hosts for the README screenshot. Addresses use documentation-only ranges.
+
+Host prod-web
+    # @hosta.display-name Storefront
+    # @hosta.group Production
+    # @hosta.description Public web tier behind the CDN
+    HostName 192.0.2.10
+    User deploy
+
+Host prod-api api
+    # @hosta.display-name Orders API
+    # @hosta.group Production
+    # @hosta.description Order service, blue/green deploys, on-call: platform team
+    HostName 192.0.2.20
+    User deploy
+    Port 2222
+
+Host prod-db
+    # @hosta.display-name Primary Database
+    # @hosta.group Production
+    # @hosta.description PostgreSQL primary for production
+    HostName 192.0.2.30
+    User dba
+
+Host prod-cache
+    # @hosta.display-name Session Cache
+    # @hosta.group Production
+    HostName 192.0.2.40
+    User ops
+
+Host prod-worker
+    # @hosta.display-name Job Worker
+    # @hosta.group Production
+    HostName 192.0.2.50
+    User deploy
+
+Host staging-web
+    # @hosta.display-name Storefront Preview
+    # @hosta.group Staging
+    # @hosta.description Mirrors production
+    HostName 198.51.100.10
+    User deploy
+
+Host staging-api
+    # @hosta.display-name Orders API Preview
+    # @hosta.group Staging
+    # @hosta.description Mirrors production
+    HostName 198.51.100.20
+    User deploy
+    Port 2222
+
+Host ci-runner
+    # @hosta.display-name Build Runner
+    # @hosta.group Tooling
+    # @hosta.description Builds production images
+    HostName ci.example.com
+    User builder
+
+Host grafana
+    # @hosta.display-name Metrics
+    # @hosta.group Tooling
+    HostName metrics.example.com
+    User ops
+
+Host nas
+    # @hosta.display-name Family NAS
+    # @hosta.group Home Lab
+    HostName 203.0.113.5
+    User admin
+
+Host pi
+    # @hosta.display-name Raspberry Pi
+    # @hosta.group Home Lab
+    HostName 203.0.113.8
+    User pi
+
+Host bastion
+    HostName bastion.example.com
+    User jump
+    Port 2200
